@@ -16,6 +16,8 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 /**
  * Central Spring Security configuration.
@@ -50,21 +52,39 @@ public class SecurityConfig {
         return configuration.getAuthenticationManager();
     }
 
+    /**
+     * Session-based security context. This is what makes authentication survive
+     * across requests: the {@code SecurityContext} is stored in the HTTP session
+     * and the browser holds a {@code JSESSIONID} cookie. (Spring Security 6's
+     * default repository is request-scoped, which is stateless — not what we
+     * want for a session-based application.)
+     */
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
     /** The JSON login filter, wired with the manager and REST handlers. */
     @Bean
-    public JsonLoginFilter jsonLoginFilter(AuthenticationManager authenticationManager) {
+    public JsonLoginFilter jsonLoginFilter(AuthenticationManager authenticationManager,
+                                           SecurityContextRepository securityContextRepository) {
         JsonLoginFilter filter = new JsonLoginFilter();
         filter.setAuthenticationManager(authenticationManager);
         filter.setFilterProcessesUrl("/api/auth/login");
+        // Persist the authenticated context to the session (creates JSESSIONID).
+        filter.setSecurityContextRepository(securityContextRepository);
         filter.setAuthenticationSuccessHandler(new RestAuthSuccessHandler());
         filter.setAuthenticationFailureHandler(new RestAuthFailureHandler());
         return filter;
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JsonLoginFilter jsonLoginFilter)
+    public SecurityFilterChain filterChain(HttpSecurity http, JsonLoginFilter jsonLoginFilter,
+                                           SecurityContextRepository securityContextRepository)
             throws Exception {
         http
+            // Load the SecurityContext from the session on every request.
+            .securityContext(sc -> sc.securityContextRepository(securityContextRepository))
             // CSRF token is delivered as a readable cookie so the SPA can echo it
             // in the X-XSRF-TOKEN header. The non-XOR handler keeps the cookie and
             // header values identical, which is the standard SPA setup.
