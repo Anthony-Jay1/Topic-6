@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -111,5 +112,27 @@ public class ApplicationRepository {
 
     public int delete(Long id) {
         return jdbc.update("DELETE FROM bonus_applications WHERE id = ?", id);
+    }
+
+    public List<BonusApplication> findPendingFirstTierByClass(Long classId) {
+        return jdbc.query(SELECT + "WHERE sp.class_id = ? AND a.status = 'PENDING_FIRST_REVIEW' ORDER BY a.updated_at, a.id",
+                MAPPER, classId);
+    }
+
+    public List<BonusApplication> findPendingSecondTierByClasses(List<Long> classIds) {
+        if (classIds == null || classIds.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(",", Collections.nCopies(classIds.size(), "?"));
+        return jdbc.query(SELECT + "WHERE sp.class_id IN (" + placeholders + ") AND a.status = 'PENDING_SECOND_REVIEW' ORDER BY a.updated_at, a.id",
+                MAPPER, classIds.toArray());
+    }
+
+    /** Advances the state machine and bumps the version. Returns rows affected. */
+    public int transition(Long id, String newStatus, BigDecimal approvedPoints, long expectedVersion) {
+        return jdbc.update(
+                "UPDATE bonus_applications SET status = ?, approved_points = ?, version = version + 1 " +
+                        "WHERE id = ? AND version = ?",
+                newStatus, approvedPoints, id, expectedVersion);
     }
 }
