@@ -12,41 +12,70 @@ class/major rankings and evaluation reports.
 |----------|------------|
 | Frontend | Vue 3, Vite, Element Plus, Vue Router, Axios, ECharts |
 | Backend  | Java 25, Spring Boot 3.5.16, Spring Security, Spring JDBC |
-| Database | MySQL 9.x |
+| Database | MySQL 9.x (16 tables) |
 | Reports  | Apache POI (`.xlsx`) |
 | Storage  | Local filesystem for supporting attachments |
+
+## Features
+
+- **Four roles** with role-based access control and class-level data isolation:
+  Student, Class Representative, Advisor/Instructor, Administrator.
+- **Organization management**: majors, classes, student profiles, class
+  representatives, advisors.
+- **Configurable evaluation**: categories and scoring rules (not hardcoded).
+- **Bonus applications** with a strict state machine:
+  `DRAFT → PENDING_FIRST_REVIEW → PENDING_SECOND_REVIEW → APPROVED/REJECTED`,
+  plus `RETURNED_TO_STUDENT` for rework.
+- **Two-tier review** (class rep, then advisor) with batch review, optimistic
+  locking, self-review prevention and an immutable audit trail.
+- **Base scores** and **disciplinary deductions** (only confirmed deductions count).
+- **Automated scoring & ranking**:
+  `Total = Base + Approved Bonus − Confirmed Deductions`, with competition ranking.
+- **Statistics and Excel export** (`.xlsx`, not CSV).
+- **Evidence attachments** with content-type allowlist, size limit and
+  path-traversal protection.
+- **Security**: BCrypt password hashing, parameterised SQL, backend authorisation,
+  class isolation, session + CSRF protection, least-privilege database account,
+  secrets excluded from Git.
+
+## Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | ERD, workflow, module map, security design |
+| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Requirements traceability against the brief |
+| [`docs/TESTING.md`](docs/TESTING.md) | Test cases and recorded results |
+| [`docs/AI_USAGE_LOG.md`](docs/AI_USAGE_LOG.md) | Honest record of AI assistance and AI-generated bugs |
+| [`docs/DEFENSE_GUIDE.md`](docs/DEFENSE_GUIDE.md) | Line-by-line walkthrough pointers and defense Q&A |
 
 ## Prerequisites
 
 - JDK 25, Maven 3.9+, Node.js 20+, npm
 - MySQL 8+ / 9.x running locally
 
-## 1. Create the database (run once, as your MySQL admin)
+## 1. Create the database (run once)
+
+The one-time setup script creates the database, the least-privilege app account,
+and loads the schema and seed data:
 
 ```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
+cd database
+bash setup.sh
 ```
 
-`schema.sql` is idempotent (drops and recreates the 16 application tables).
-`seed.sql` inserts reference data (roles, categories, scoring rules, majors,
-classes, one evaluation period).
+`setup.sh` will ask for your MySQL admin password privately and then:
 
-> The application connects with a **dedicated, least-privilege** database user
-> (`evaluation_app`) that only has `SELECT/INSERT/UPDATE/DELETE` — never `root`,
-> and no DDL rights. Create that user once (substitute your own password):
+1. create the `student_evaluation` database,
+2. create the dedicated `evaluation_app` user with **only** `SELECT/INSERT/UPDATE/DELETE`
+   (no `root`, no DDL rights),
+3. run `schema.sql` (idempotent, 16 tables) and `seed.sql` (reference data).
 
-```sql
-CREATE USER IF NOT EXISTS 'evaluation_app'@'localhost' IDENTIFIED BY '<password>';
-CREATE USER IF NOT EXISTS 'evaluation_app'@'127.0.0.1' IDENTIFIED BY '<password>';
-GRANT SELECT, INSERT, UPDATE, DELETE ON student_evaluation.* TO 'evaluation_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON student_evaluation.* TO 'evaluation_app'@'127.0.0.1';
-FLUSH PRIVILEGES;
-```
+> The application itself never connects as `root`; it uses `evaluation_app`
+> over `127.0.0.1:3306`.
 
 ## 2. Configure the local secret
 
-Create `backend/config/application-local.properties` (it is already git-ignored):
+Create `backend/config/application-local.properties` (already git-ignored):
 
 ```properties
 spring.datasource.password=<the evaluation_app password>
@@ -59,8 +88,8 @@ cd backend
 mvn spring-boot:run
 ```
 
-The backend listens on `http://127.0.0.1:8080`. The `/actuator/health` endpoint
-reports `{"status":"UP"}` when the database connection succeeds.
+The backend listens on `http://127.0.0.1:8080`. `GET /actuator/health` reports
+`{"status":"UP"}` when the database connection succeeds.
 
 ## 4. Run the frontend
 
@@ -70,25 +99,39 @@ npm install
 npm run dev
 ```
 
-The Vite dev server proxies `/api` requests to the backend, keeping a single
-origin so session cookies and CSRF tokens work correctly.
+Open `http://localhost:5173`. The Vite dev server proxies `/api` requests to the
+backend, keeping a single origin so the session cookie and CSRF token work.
+
+## 5. Run the automated tests
+
+```bash
+cd backend
+mvn test        # 26 unit tests (service logic)
+mvn package     # tests + bootable jar
+```
 
 ## Demo accounts (created automatically on first boot)
 
-| Role                | Username   | Password     |
-|---------------------|------------|--------------|
-| Administrator       | `admin`    | `Admin@123`  |
-| Advisor/Instructor  | `advisor`  | `Advisor@123`|
-| Class Representative| `rep`      | `Rep@123`    |
-| Student             | `student`  | `Student@123`|
+| Role                | Username   | Password      |
+|---------------------|------------|---------------|
+| Administrator       | `admin`    | `Admin@123`   |
+| Advisor/Instructor  | `advisor`  | `Advisor@123` |
+| Class Representative| `rep`      | `Rep@123`     |
+| Student             | `student`  | `Student@123` |
 
 ## Project layout
 
 ```
 student-evaluation-system-v2/
-├── database/            # schema.sql, seed.sql
+├── database/            # schema.sql, seed.sql, setup.sh
 ├── backend/             # Spring Boot application
 │   ├── config/          # git-ignored local secrets
-│   └── src/main/java/com/example/studentevaluation/
-└── frontend/            # Vue 3 + Element Plus SPA
+│   ├── src/main/java/com/example/studentevaluation/
+│   │   ├── auth/  security/  exception/  bootstrap/
+│   │   ├── org/  user/  category/  period/
+│   │   ├── application/  review/  attachment/
+│   │   ├── basescore/  deduction/  scoring/  report/
+│   └── src/test/java/   # unit tests
+├── frontend/            # Vue 3 + Element Plus SPA
+└── docs/                # architecture, requirements, testing, defense notes
 ```
