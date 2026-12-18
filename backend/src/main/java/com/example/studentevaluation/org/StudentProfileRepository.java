@@ -38,6 +38,17 @@ public class StudentProfileRepository {
         return jdbc.query(PROFILE_SELECT + "ORDER BY sp.user_id", PROFILE_MAPPER);
     }
 
+    /** All student profiles in the given classes (for advisor/representative scoping). */
+    public List<StudentProfileInfo> findForClasses(List<Long> classIds) {
+        if (classIds == null || classIds.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(",", java.util.Collections.nCopies(classIds.size(), "?"));
+        return jdbc.query(
+                PROFILE_SELECT + "WHERE sp.class_id IN (" + placeholders + ") ORDER BY sp.student_number",
+                PROFILE_MAPPER, classIds.toArray());
+    }
+
     public Optional<StudentProfileInfo> findByUserId(Long userId) {
         return jdbc.query(PROFILE_SELECT + "WHERE sp.user_id = ?", PROFILE_MAPPER, userId)
                 .stream().findFirst();
