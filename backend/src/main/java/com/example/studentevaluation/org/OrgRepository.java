@@ -40,9 +40,13 @@ public class OrgRepository {
     public OrgRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
         this.majorInsert = new SimpleJdbcInsert(jdbc)
-                .withTableName("majors").usingGeneratedKeyColumns("id");
+                .withTableName("majors")
+                .usingColumns("code", "name")
+                .usingGeneratedKeyColumns("id");
         this.classInsert = new SimpleJdbcInsert(jdbc)
-                .withTableName("classes").usingGeneratedKeyColumns("id");
+                .withTableName("classes")
+                .usingColumns("major_id", "code", "name")
+                .usingGeneratedKeyColumns("id");
     }
 
     // ---- majors ----
