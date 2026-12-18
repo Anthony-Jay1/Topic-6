@@ -51,6 +51,13 @@ public class GlobalExceptionHandler {
                         "This record is referenced by other data and cannot be removed."));
     }
 
+    /** An optimistic-lock or state-transition conflict. */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> handleConflict(ConflictException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiError(409, "Conflict", e.getMessage()));
+    }
+
     /** Bean-validation failures: return a map of field name -> message. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException e) {
