@@ -5,7 +5,7 @@ actually executed.
 
 ## 1. Automated unit tests (JUnit 5 + Mockito)
 
-Run with `cd backend && mvn test` — **26 tests, 0 failures, 0 errors**.
+Run with `cd backend && mvn test` — **40 tests, 0 failures, 0 errors**.
 
 | Test class | What it verifies |
 |------------|------------------|
@@ -13,6 +13,8 @@ Run with `cd backend && mvn test` — **26 tests, 0 failures, 0 errors**.
 | `ReviewServiceTest` (11) | first-tier APPROVE→PENDING_SECOND_REVIEW, self-review and wrong-class guards, stale version → conflict, invalid decision; second-tier CONFIRM requires points; batch review applies each item |
 | `ScoreServiceTest` (3) | ranking sorts by total descending; competition ranking (ties share a rank); students blocked from full ranking; admins see all |
 | `ReportServiceTest` (1) | statistics aggregation: count, average, min/max, bonus/deduction sums, per-class breakdown |
+| `CategoryServiceTest` (6) | category create/update/delete guards: missing category → 404, delete blocked while rules exist, rule delete blocked while applications reference it |
+| `DeductionServiceTest` (8) | deduction authorisation (admin vs advisor-of-class vs advisor-of-other-class), confirm/reject state machine, double-decision rejection |
 
 ## 2. Integration tests (curl against the running API)
 
