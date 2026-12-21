@@ -24,25 +24,36 @@ class CategoryServiceTest {
     @InjectMocks CategoryService service;
 
     private final EvaluationCategory category =
-            new EvaluationCategory(1L, "DISC", "Discipline", "Conduct", true);
+            new EvaluationCategory(1L, "DISC", "Discipline", "Conduct", true, new BigDecimal("10.00"));
     private final ScoringRule rule =
             new ScoringRule(7L, 1L, "Discipline", "Late", new BigDecimal("5"), true);
 
     @Test
     void createCategory_returnsInsertedRow() {
-        when(repo.insertCategory("DISC", "Discipline", "Conduct", true)).thenReturn(1L);
+        when(repo.insertCategory("DISC", "Discipline", "Conduct", true, new BigDecimal("10.00"))).thenReturn(1L);
         when(repo.findById(1L)).thenReturn(Optional.of(category));
 
-        EvaluationCategory result = service.createCategory("DISC", "Discipline", "Conduct", true);
+        EvaluationCategory result = service.createCategory("DISC", "Discipline", "Conduct", true, new BigDecimal("10.00"));
 
         assertThat(result).isEqualTo(category);
+    }
+
+    @Test
+    void createCategory_withNullCap_insertsNullMaxScore() {
+        when(repo.insertCategory("DISC", "Discipline", "Conduct", true, null)).thenReturn(1L);
+        when(repo.findById(1L)).thenReturn(Optional.of(
+                new EvaluationCategory(1L, "DISC", "Discipline", "Conduct", true, null)));
+
+        EvaluationCategory result = service.createCategory("DISC", "Discipline", "Conduct", true, null);
+
+        assertThat(result.maxScore()).isNull();
     }
 
     @Test
     void updateCategory_whenMissing_throwsNotFound() {
         when(repo.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.updateCategory(99L, "X", "X", "X", true))
+        assertThatThrownBy(() -> service.updateCategory(99L, "X", "X", "X", true, null))
                 .isInstanceOf(NotFoundException.class);
     }
 
