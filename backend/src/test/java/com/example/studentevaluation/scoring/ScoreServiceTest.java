@@ -29,7 +29,7 @@ class ScoreServiceTest {
 
     private StudentScore score(long studentId, String no, String total) {
         return new StudentScore(studentId, "Name " + studentId, no, 1L, "Class 2401", 1L,
-                null, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal(total), 0);
+                null, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal(total), 0);
     }
 
     private AppUserDetails user(long id, String... roles) {

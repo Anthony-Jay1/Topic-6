@@ -24,8 +24,8 @@ class ReportServiceTest {
     private StudentScore score(long studentId, long classId, String className,
                                String total, String bonus, String deduction) {
         return new StudentScore(studentId, "Name " + studentId, "S00" + studentId, classId,
-                className, 1L, null, new BigDecimal(bonus), new BigDecimal(deduction),
-                new BigDecimal(total), 0);
+                className, 1L, null, new BigDecimal(bonus), new BigDecimal(bonus),
+                new BigDecimal(deduction), new BigDecimal(total), 0);
     }
 
     @Test
