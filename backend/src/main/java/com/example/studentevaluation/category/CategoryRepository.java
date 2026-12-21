@@ -25,7 +25,8 @@ public class CategoryRepository {
                     rs.getString("code"),
                     rs.getString("name"),
                     rs.getString("description"),
-                    rs.getBoolean("active"));
+                    rs.getBoolean("active"),
+                    rs.getBigDecimal("max_score"));
 
     private static final RowMapper<ScoringRule> RULE_MAPPER = (rs, rowNum) ->
             new ScoringRule(
@@ -40,7 +41,7 @@ public class CategoryRepository {
         this.jdbc = jdbc;
         this.categoryInsert = new SimpleJdbcInsert(jdbc)
                 .withTableName("evaluation_categories")
-                .usingColumns("code", "name", "description", "active")
+                .usingColumns("code", "name", "description", "active", "max_score")
                 .usingGeneratedKeyColumns("id");
         this.ruleInsert = new SimpleJdbcInsert(jdbc)
                 .withTableName("scoring_rules")
@@ -51,33 +52,36 @@ public class CategoryRepository {
     // ---- categories ----
 
     public List<EvaluationCategory> findAll() {
-        return jdbc.query("SELECT id, code, name, description, active FROM evaluation_categories ORDER BY id",
+        return jdbc.query("SELECT id, code, name, description, active, max_score FROM evaluation_categories ORDER BY id",
                 CATEGORY_MAPPER);
     }
 
     public List<EvaluationCategory> findActive() {
-        return jdbc.query("SELECT id, code, name, description, active FROM evaluation_categories WHERE active = TRUE ORDER BY id",
+        return jdbc.query("SELECT id, code, name, description, active, max_score FROM evaluation_categories WHERE active = TRUE ORDER BY id",
                 CATEGORY_MAPPER);
     }
 
     public Optional<EvaluationCategory> findById(Long id) {
-        return jdbc.query("SELECT id, code, name, description, active FROM evaluation_categories WHERE id = ?",
+        return jdbc.query("SELECT id, code, name, description, active, max_score FROM evaluation_categories WHERE id = ?",
                 CATEGORY_MAPPER, id).stream().findFirst();
     }
 
-    public Long insertCategory(String code, String name, String description, boolean active) {
+    public Long insertCategory(String code, String name, String description, boolean active,
+                               BigDecimal maxScore) {
         Map<String, Object> params = new HashMap<>();
         params.put("code", code);
         params.put("name", name);
         params.put("description", description);
         params.put("active", active);
+        params.put("max_score", maxScore);
         return categoryInsert.executeAndReturnKey(params).longValue();
     }
 
-    public int updateCategory(Long id, String code, String name, String description, boolean active) {
+    public int updateCategory(Long id, String code, String name, String description, boolean active,
+                              BigDecimal maxScore) {
         return jdbc.update(
-                "UPDATE evaluation_categories SET code = ?, name = ?, description = ?, active = ? WHERE id = ?",
-                code, name, description, active, id);
+                "UPDATE evaluation_categories SET code = ?, name = ?, description = ?, active = ?, max_score = ? WHERE id = ?",
+                code, name, description, active, maxScore, id);
     }
 
     public int deleteCategory(Long id) {

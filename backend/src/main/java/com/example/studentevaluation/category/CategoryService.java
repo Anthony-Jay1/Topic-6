@@ -25,15 +25,17 @@ public class CategoryService {
     }
 
     @Transactional
-    public EvaluationCategory createCategory(String code, String name, String description, boolean active) {
-        Long id = repo.insertCategory(code, name, description, active);
+    public EvaluationCategory createCategory(String code, String name, String description,
+                                             boolean active, BigDecimal maxScore) {
+        Long id = repo.insertCategory(code, name, description, active, maxScore);
         return repo.findById(id).orElseThrow();
     }
 
     @Transactional
-    public EvaluationCategory updateCategory(Long id, String code, String name, String description, boolean active) {
+    public EvaluationCategory updateCategory(Long id, String code, String name, String description,
+                                             boolean active, BigDecimal maxScore) {
         requireCategory(id);
-        repo.updateCategory(id, code, name, description, active);
+        repo.updateCategory(id, code, name, description, active, maxScore);
         return repo.findById(id).orElseThrow();
     }
 

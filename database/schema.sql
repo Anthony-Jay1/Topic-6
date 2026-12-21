@@ -156,7 +156,10 @@ CREATE TABLE evaluation_categories (
     code        VARCHAR(50)  NOT NULL UNIQUE,
     name        VARCHAR(100) NOT NULL,
     description VARCHAR(500),
-    active      BOOLEAN      NOT NULL DEFAULT TRUE
+    active      BOOLEAN      NOT NULL DEFAULT TRUE,
+    max_score   DECIMAL(10,2) NULL,
+
+    CONSTRAINT chk_category_max_score CHECK (max_score IS NULL OR max_score >= 0)
 );
 
 -- Scoring rules grouped under a category, with a default point value.

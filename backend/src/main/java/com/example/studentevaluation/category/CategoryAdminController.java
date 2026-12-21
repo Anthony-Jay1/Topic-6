@@ -37,12 +37,12 @@ public class CategoryAdminController {
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     public EvaluationCategory createCategory(@Valid @RequestBody CategoryRequest request) {
-        return service.createCategory(request.code(), request.name(), request.description(), request.active());
+        return service.createCategory(request.code(), request.name(), request.description(), request.active(), request.maxScore());
     }
 
     @PutMapping("/categories/{id}")
     public EvaluationCategory updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
-        return service.updateCategory(id, request.code(), request.name(), request.description(), request.active());
+        return service.updateCategory(id, request.code(), request.name(), request.description(), request.active(), request.maxScore());
     }
 
     @DeleteMapping("/categories/{id}")

@@ -32,6 +32,9 @@ INSERT IGNORE INTO evaluation_categories (id, code, name, description) VALUES
     (6, 'DISCIPLINARY',      'Disciplinary Deductions',
         'Disciplinary deductions are recorded separately as deduction records.');
 
+-- CR-6A demo cap: Cultural & Sports activities are capped at 10 points (idempotent).
+UPDATE evaluation_categories SET max_score = 10.00 WHERE code = 'CULTURAL_SPORTS';
+
 -- Scoring rules (default points per category) ---------------------------------
 INSERT IGNORE INTO scoring_rules (id, category_id, name, default_points) VALUES
     (1, 1, 'Academic Excellence Award',             10.00),
