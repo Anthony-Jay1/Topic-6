@@ -9,10 +9,21 @@
       </div>
       <el-row v-if="total" :gutter="16">
         <el-col :span="6"><el-statistic title="Base Score" :value="total.baseScore ?? 0" :precision="2" /></el-col>
-        <el-col :span="6"><el-statistic title="Bonus Points" :value="total.bonusPoints ?? 0" :precision="2" /></el-col>
+        <el-col :span="6"><el-statistic title="Bonus (Raw)" :value="total.rawBonusPoints ?? 0" :precision="2" /></el-col>
+        <el-col :span="6"><el-statistic title="Bonus (Capped)" :value="total.bonusPoints ?? 0" :precision="2" /></el-col>
         <el-col :span="6"><el-statistic title="Deductions" :value="total.deductionPoints ?? 0" :precision="2" /></el-col>
+      </el-row>
+      <el-row v-if="total" :gutter="16" style="margin-top: 12px">
         <el-col :span="6"><el-statistic title="Total" :value="total.total ?? 0" :precision="2" /></el-col>
       </el-row>
+      <el-alert
+        v-if="total && total.rawBonusPoints != null && Number(total.rawBonusPoints) > Number(total.bonusPoints ?? 0)"
+        type="warning"
+        :closable="false"
+        style="margin-top: 12px"
+        title="A category cap was applied to your bonus points."
+        :description="`Raw bonus ${total.rawBonusPoints} was capped to an effective ${total.bonusPoints}.`"
+      />
     </el-card>
 
     <el-card class="section">

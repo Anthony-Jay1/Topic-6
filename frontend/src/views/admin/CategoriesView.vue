@@ -15,6 +15,11 @@
               <el-tag :type="row.active ? 'success' : 'info'" size="small">{{ row.active ? 'Yes' : 'No' }}</el-tag>
             </template>
           </el-table-column>
+          <el-table-column label="Max Score" width="110">
+            <template #default="{ row }">
+              {{ row.maxScore != null ? row.maxScore : 'No cap' }}
+            </template>
+          </el-table-column>
           <el-table-column label="Actions" width="180">
             <template #default="{ row }">
               <el-button size="small" @click="openCategory(row)">Edit</el-button>
@@ -54,6 +59,13 @@
         <el-form-item label="Name"><el-input v-model="catForm.name" /></el-form-item>
         <el-form-item label="Description"><el-input v-model="catForm.description" type="textarea" /></el-form-item>
         <el-form-item label="Active"><el-switch v-model="catForm.active" /></el-form-item>
+        <el-form-item label="Point Cap">
+          <el-switch v-model="capEnabled" />
+          <span style="margin-left: 8px; color: #909399">{{ capEnabled ? 'Capped' : 'No cap' }}</span>
+        </el-form-item>
+        <el-form-item v-if="capEnabled" label="Max Score">
+          <el-input-number v-model="catForm.maxScore" :min="0" :precision="2" :step="1" style="width: 100%" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="catDialog = false">Cancel</el-button>
@@ -95,7 +107,8 @@ const rules = ref([])
 const loading = ref(false)
 const catDialog = ref(false)
 const ruleDialog = ref(false)
-const catForm = ref({ id: null, code: '', name: '', description: '', active: true })
+const capEnabled = ref(false)
+const catForm = ref({ id: null, code: '', name: '', description: '', active: true, maxScore: null })
 const ruleForm = ref({ id: null, categoryId: null, name: '', defaultPoints: 0, active: true })
 
 async function load() {
@@ -109,13 +122,17 @@ async function load() {
   }
 }
 function openCategory(row) {
-  catForm.value = row ? { ...row } : { id: null, code: '', name: '', description: '', active: true }
+  catForm.value = row
+    ? { ...row }
+    : { id: null, code: '', name: '', description: '', active: true, maxScore: null }
+  capEnabled.value = catForm.value.maxScore != null
   catDialog.value = true
 }
 async function saveCategory() {
   try {
-    if (catForm.value.id) await updateCategory(catForm.value.id, catForm.value)
-    else await createCategory(catForm.value)
+    const payload = { ...catForm.value, maxScore: capEnabled.value ? catForm.value.maxScore : null }
+    if (catForm.value.id) await updateCategory(catForm.value.id, payload)
+    else await createCategory(payload)
     ElMessage.success('Saved')
     catDialog.value = false
     load()
