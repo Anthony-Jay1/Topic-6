@@ -44,12 +44,12 @@ R=$(req GET '/api/ranking/major?majorId=1&periodId=1')
 echo "$R" | grep -q '"studentId":4' && ok "advisor sees major 1 (SE)" || bad "advisor major 1 failed: $R"
 
 say "== advisor blocked from a major they do not advise =="
-S=$(st GET '/api/ranking/major?majorId=2&periodId=1')
+S=$(st '/api/ranking/major?majorId=2&periodId=1')
 check "advisor major 2 (CS) -> 403" "$S" "403"
 
 say "== student blocked from major ranking =="
 login student Student@123 > /dev/null
-S=$(st GET '/api/ranking/major?majorId=1&periodId=1')
+S=$(st '/api/ranking/major?majorId=1&periodId=1')
 check "student major ranking -> 403" "$S" "403"
 
 say ""
