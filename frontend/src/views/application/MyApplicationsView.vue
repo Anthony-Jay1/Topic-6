@@ -16,8 +16,9 @@
             <el-tag :type="statusType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Actions" width="300">
+        <el-table-column label="Actions" width="360">
           <template #default="{ row }">
+            <el-button size="small" @click="openHistory(row)">History</el-button>
             <el-button size="small" @click="openAttachments(row)">Evidence</el-button>
             <el-button v-if="editable(row)" size="small" @click="openEdit(row)">Edit</el-button>
             <el-button v-if="editable(row)" size="small" type="primary" @click="submit(row)">Submit</el-button>
@@ -68,6 +69,22 @@
         </el-table-column>
       </el-table>
     </el-drawer>
+
+    <el-drawer v-model="timelineOpen" :title="`History — ${current?.title || ''}`" size="480px">
+      <el-timeline>
+        <el-timeline-item
+          v-for="(e, i) in timelineEvents"
+          :key="i"
+          :timestamp="formatTime(e.at)"
+          :type="e.type === 'SUBMISSION' ? 'success' : 'primary'"
+        >
+          <div class="tl-title">{{ e.actorName }} · {{ actionLabel(e) }}</div>
+          <div v-if="e.comments" class="tl-body">{{ e.comments }}</div>
+          <div v-if="e.confirmedPoints != null" class="tl-body">Confirmed points: {{ e.confirmedPoints }}</div>
+        </el-timeline-item>
+      </el-timeline>
+      <el-empty v-if="!timelineEvents.length" description="No history yet" />
+    </el-drawer>
   </div>
 </template>
 
@@ -78,6 +95,7 @@ import {
   listMine, createApplication, updateApplication, submitApplication, deleteApplication
 } from '../../api/applications'
 import { listAttachments, uploadAttachment, deleteAttachment, attachmentUrl } from '../../api/attachments'
+import { timeline } from '../../api/reviews'
 import { openPeriods } from '../../api/periods'
 import { listActiveCategories, listActiveRules } from '../../api/categories'
 import { showError, statusLabel } from '../../utils/error'
@@ -93,6 +111,9 @@ const attachmentsOpen = ref(false)
 const attachments = ref([])
 const attLoading = ref(false)
 const current = ref(null)
+
+const timelineOpen = ref(false)
+const timelineEvents = ref([])
 
 const EDITABLE = ['DRAFT', 'RETURNED_TO_STUDENT']
 const editable = (row) => EDITABLE.includes(row.status)
@@ -210,6 +231,28 @@ async function removeAtt(row) {
   }
 }
 
+async function openHistory(row) {
+  current.value = row
+  timelineOpen.value = true
+  timelineEvents.value = []
+  try {
+    timelineEvents.value = await timeline(row.id)
+  } catch (e) {
+    showError(e)
+  }
+}
+function actionLabel(e) {
+  if (e.type === 'SUBMISSION') {
+    return e.action === 'SUBMITTED' ? `Submitted (revision ${e.revisionNo})` : `Resubmitted (revision ${e.revisionNo})`
+  }
+  const tier = e.reviewTier === 1 ? 'First-tier' : 'Second-tier'
+  const verbs = { APPROVE: 'approved', REJECT: 'rejected', RETURN: 'returned for revision', CONFIRM: 'confirmed' }
+  return `${tier} ${verbs[e.action] || e.action} (revision ${e.revisionNo})`
+}
+function formatTime(t) {
+  return t ? new Date(t).toLocaleString() : ''
+}
+
 onMounted(async () => {
   load()
   await loadMeta()
@@ -228,5 +271,13 @@ onMounted(async () => {
 }
 .att-table {
   margin-top: 16px;
+}
+.tl-title {
+  font-weight: 600;
+}
+.tl-body {
+  color: #606266;
+  font-size: 13px;
+  margin-top: 2px;
 }
 </style>

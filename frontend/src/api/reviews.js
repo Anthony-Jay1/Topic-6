@@ -12,3 +12,5 @@ export const batchSecondTierReview = (items) =>
   unwrap(http.post('/reviews/second-tier/batch', { items }))
 export const reviewHistory = (applicationId) =>
   unwrap(http.get(`/applications/${applicationId}/reviews`))
+export const timeline = (applicationId) =>
+  unwrap(http.get(`/applications/${applicationId}/timeline`))

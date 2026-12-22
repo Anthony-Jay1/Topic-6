@@ -4,6 +4,7 @@ const unwrap = (p) => p.then((r) => r.data)
 
 // majors
 export const listMajors = () => unwrap(http.get('/admin/majors'))
+export const listAllMajors = () => unwrap(http.get('/majors'))
 export const createMajor = (data) => unwrap(http.post('/admin/majors', data))
 export const updateMajor = (id, data) => unwrap(http.put(`/admin/majors/${id}`, data))
 export const deleteMajor = (id) => http.delete(`/admin/majors/${id}`)
