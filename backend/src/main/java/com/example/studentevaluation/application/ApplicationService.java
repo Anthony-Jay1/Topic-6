@@ -36,13 +36,16 @@ public class ApplicationService {
     private static final Set<String> EDITABLE_STATUSES = Set.of("DRAFT", "RETURNED_TO_STUDENT");
 
     private final ApplicationRepository repo;
+    private final ApplicationEventRepository eventRepo;
     private final StudentProfileRepository profileRepo;
     private final CategoryRepository categoryRepo;
     private final PeriodRepository periodRepo;
 
-    public ApplicationService(ApplicationRepository repo, StudentProfileRepository profileRepo,
+    public ApplicationService(ApplicationRepository repo, ApplicationEventRepository eventRepo,
+                              StudentProfileRepository profileRepo,
                               CategoryRepository categoryRepo, PeriodRepository periodRepo) {
         this.repo = repo;
+        this.eventRepo = eventRepo;
         this.profileRepo = profileRepo;
         this.categoryRepo = categoryRepo;
         this.periodRepo = periodRepo;
@@ -87,16 +90,24 @@ public class ApplicationService {
     public BonusApplication submit(Long id, Long studentId) {
         BonusApplication app = getMine(id, studentId);
         int updated;
+        String action;
+        int revisionNo;
         if ("DRAFT".equals(app.status())) {
             updated = repo.submit(id, app.version());
+            action = "SUBMITTED";
+            revisionNo = app.revisionNo();
         } else if ("RETURNED_TO_STUDENT".equals(app.status())) {
             updated = repo.resubmit(id, app.version());
+            action = "RESUBMITTED";
+            revisionNo = app.revisionNo() + 1;
         } else {
             throw new BadRequestException("Cannot submit an application in status " + app.status());
         }
         if (updated == 0) {
             throw new ConflictException("The application was modified by another request.");
         }
+        // Immutable audit event (CR-6B): record the student's action + timestamp.
+        eventRepo.insert(id, studentId, action, revisionNo);
         return repo.findById(id).orElseThrow();
     }
 

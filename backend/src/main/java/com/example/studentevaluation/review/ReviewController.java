@@ -67,4 +67,9 @@ public class ReviewController {
     public List<ReviewRecord> reviewHistory(@PathVariable Long applicationId) {
         return service.reviewHistory(applicationId);
     }
+
+    @GetMapping("/applications/{applicationId}/timeline")
+    public List<TimelineEvent> timeline(@PathVariable Long applicationId) {
+        return service.timeline(applicationId);
+    }
 }

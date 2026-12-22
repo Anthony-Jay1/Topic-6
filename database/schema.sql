@@ -24,6 +24,7 @@ USE student_evaluation;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS application_attachments;
 DROP TABLE IF EXISTS review_records;
+DROP TABLE IF EXISTS application_events;
 DROP TABLE IF EXISTS bonus_applications;
 DROP TABLE IF EXISTS deduction_records;
 DROP TABLE IF EXISTS base_scores;
@@ -279,6 +280,26 @@ CREATE TABLE review_records (
     ),
     CONSTRAINT chk_review_revision CHECK (revision_no >= 1),
     CONSTRAINT uq_review_revision_tier UNIQUE (application_id, revision_no, review_tier)
+);
+
+-- Immutable log of the student's own submission actions (initial submit and
+-- every resubmission after a return). Combined with review_records this yields
+-- the complete chronological audit trail required by CR-6B, including the
+-- resubmission event's actor and timestamp (not just the review decisions).
+CREATE TABLE application_events (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    application_id BIGINT      NOT NULL,
+    actor_id       BIGINT      NOT NULL,
+    action         VARCHAR(20) NOT NULL,
+    revision_no    INT         NOT NULL,
+    occurred_at    TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_event_application
+        FOREIGN KEY (application_id) REFERENCES bonus_applications(id),
+    CONSTRAINT fk_event_actor
+        FOREIGN KEY (actor_id) REFERENCES users(id),
+    CONSTRAINT chk_event_action CHECK (action IN ('SUBMITTED', 'RESUBMITTED')),
+    CONSTRAINT chk_event_revision CHECK (revision_no >= 1)
 );
 
 -- ----------------------------------------------------------------------------

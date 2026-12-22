@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 class ApplicationServiceTest {
 
     @Mock ApplicationRepository repo;
+    @Mock ApplicationEventRepository eventRepo;
     @Mock StudentProfileRepository profileRepo;
     @Mock CategoryRepository categoryRepo;
     @Mock PeriodRepository periodRepo;
@@ -129,6 +130,7 @@ class ApplicationServiceTest {
         BonusApplication result = service.submit(5L, 4L);
 
         assertThat(result.status()).isEqualTo("PENDING_FIRST_REVIEW");
+        verify(eventRepo).insert(5L, 4L, "SUBMITTED", 1);
     }
 
     @Test
@@ -149,6 +151,7 @@ class ApplicationServiceTest {
 
         assertThat(result.status()).isEqualTo("PENDING_FIRST_REVIEW");
         verify(repo).resubmit(5L, 3L);
+        verify(eventRepo).insert(5L, 4L, "RESUBMITTED", 2);
     }
 
     @Test

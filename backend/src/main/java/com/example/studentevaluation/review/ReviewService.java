@@ -1,5 +1,7 @@
 package com.example.studentevaluation.review;
 
+import com.example.studentevaluation.application.ApplicationEvent;
+import com.example.studentevaluation.application.ApplicationEventRepository;
 import com.example.studentevaluation.application.ApplicationRepository;
 import com.example.studentevaluation.application.BonusApplication;
 import com.example.studentevaluation.exception.BadRequestException;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -39,13 +42,16 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepo;
     private final ApplicationRepository appRepo;
+    private final ApplicationEventRepository eventRepo;
     private final AssignmentRepository assignmentRepo;
     private final StudentProfileRepository profileRepo;
 
     public ReviewService(ReviewRepository reviewRepo, ApplicationRepository appRepo,
+                         ApplicationEventRepository eventRepo,
                          AssignmentRepository assignmentRepo, StudentProfileRepository profileRepo) {
         this.reviewRepo = reviewRepo;
         this.appRepo = appRepo;
+        this.eventRepo = eventRepo;
         this.assignmentRepo = assignmentRepo;
         this.profileRepo = profileRepo;
     }
@@ -164,6 +170,31 @@ public class ReviewService {
             throw new AccessDeniedException("You cannot view this application's review history.");
         }
         return reviewRepo.findByApplication(applicationId);
+    }
+
+    /** Merged chronological timeline: the student's submission events + every review decision. */
+    public List<TimelineEvent> timeline(Long applicationId) {
+        var user = SecurityUtils.currentUser();
+        var app = appRepo.findById(applicationId)
+                .orElseThrow(() -> new NotFoundException("Application not found: " + applicationId));
+        boolean allowed = user.getRoles().contains("ADMINISTRATOR")
+                || app.studentId().equals(user.getId())
+                || isReviewerOfClass(user, app.studentId());
+        if (!allowed) {
+            throw new AccessDeniedException("You cannot view this application's timeline.");
+        }
+
+        List<TimelineEvent> events = new ArrayList<>();
+        for (ApplicationEvent e : eventRepo.findByApplication(applicationId)) {
+            events.add(new TimelineEvent("SUBMISSION", e.actorName(), e.action(), null, null,
+                    null, e.revisionNo(), e.occurredAt()));
+        }
+        for (ReviewRecord r : reviewRepo.findByApplication(applicationId)) {
+            events.add(new TimelineEvent("REVIEW", r.reviewerName(), r.decision(), r.reviewTier(),
+                    r.comments(), r.confirmedPoints(), r.revisionNo(), r.reviewedAt()));
+        }
+        events.sort(Comparator.comparing(TimelineEvent::at));
+        return events;
     }
 
     // ---- helpers ----

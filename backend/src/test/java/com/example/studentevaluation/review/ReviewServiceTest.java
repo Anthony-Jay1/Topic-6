@@ -1,5 +1,6 @@
 package com.example.studentevaluation.review;
 
+import com.example.studentevaluation.application.ApplicationEventRepository;
 import com.example.studentevaluation.application.ApplicationRepository;
 import com.example.studentevaluation.application.BonusApplication;
 import com.example.studentevaluation.exception.BadRequestException;
@@ -36,6 +37,7 @@ class ReviewServiceTest {
 
     @Mock ReviewRepository reviewRepo;
     @Mock ApplicationRepository appRepo;
+    @Mock ApplicationEventRepository eventRepo;
     @Mock AssignmentRepository assignmentRepo;
     @Mock StudentProfileRepository profileRepo;
     @InjectMocks ReviewService service;
