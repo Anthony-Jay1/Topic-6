@@ -95,6 +95,11 @@ public class ScoreRepository {
         return jdbc.query(SELECT, MAPPER, periodId, periodId, periodId, periodId);
     }
 
+    public List<StudentScore> computeForMajor(Long majorId, Long periodId) {
+        return jdbc.query(SELECT + "WHERE c.major_id = ?", MAPPER,
+                periodId, periodId, periodId, periodId, majorId);
+    }
+
     public Optional<StudentScore> computeForStudent(Long studentId, Long periodId) {
         return jdbc.query(SELECT + "WHERE sp.user_id = ?", MAPPER,
                 periodId, periodId, periodId, periodId, studentId).stream().findFirst();

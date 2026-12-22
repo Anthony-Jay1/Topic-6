@@ -51,6 +51,18 @@ public class ScoreService {
                         "No score data for period " + periodId));
     }
 
+    public List<StudentScore> majorRanking(AppUserDetails operator, Long majorId, Long periodId) {
+        if (operator.getRoles().contains("ADMINISTRATOR")) {
+            return rank(repo.computeForMajor(majorId, periodId));
+        }
+        List<ClassInfo> classes = assignmentRepo.findClassesByAdvisor(operator.getId());
+        boolean allowed = classes.stream().anyMatch(c -> c.majorId().equals(majorId));
+        if (!allowed) {
+            throw new AccessDeniedException("You can only view rankings for majors you advise.");
+        }
+        return rank(repo.computeForMajor(majorId, periodId));
+    }
+
     private List<StudentScore> rank(List<StudentScore> rows) {
         rows.sort(Comparator.comparing(StudentScore::total).reversed()
                 .thenComparing(StudentScore::studentNumber));

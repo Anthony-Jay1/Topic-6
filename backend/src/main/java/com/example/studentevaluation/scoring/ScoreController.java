@@ -24,6 +24,11 @@ public class ScoreController {
         return service.ranking(SecurityUtils.currentUser(), periodId);
     }
 
+    @GetMapping("/major")
+    public List<StudentScore> majorRanking(@RequestParam Long majorId, @RequestParam Long periodId) {
+        return service.majorRanking(SecurityUtils.currentUser(), majorId, periodId);
+    }
+
     @GetMapping("/mine")
     public StudentScore mine(@RequestParam Long periodId) {
         return service.mine(SecurityUtils.currentUser().getId(), periodId);
