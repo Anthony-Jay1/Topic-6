@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-24T00:00:00.000Z" agent="generated" version="24.7.0" type="device">
+  <diagram id="er-diagram" name="ER Diagram (17 tables)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="roles" value="roles" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="roles__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="roles">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="roles__c1" value="UK code" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="roles">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="roles__c2" value="name" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="roles">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="users" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="130" y="210" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="users__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="users">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users__c1" value="UK username" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="users">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users__c2" value="password_hash" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="users">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="users__c3" value="full_name" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="users">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="user_roles" value="user_roles" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="190" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="user_roles__c0" value="PK,FK user_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="user_roles">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="user_roles__c1" value="PK,FK role_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="user_roles">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="majors" value="majors" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="350" y="40" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="majors__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="majors">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="majors__c1" value="UK code" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="majors">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="majors__c2" value="name" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="majors">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="classes" value="classes" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="440" y="210" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="classes__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="classes">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="classes__c1" value="FK major_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="classes">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="classes__c2" value="UK code" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="classes">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="classes__c3" value="name" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="classes">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="student_profiles" value="student_profiles" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="300" y="380" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="student_profiles__c0" value="PK,FK user_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="student_profiles">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="student_profiles__c1" value="UK student_number" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="student_profiles">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="student_profiles__c2" value="FK class_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="student_profiles">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="representative_assignments" value="representative_assignments" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="560" y="380" width="190" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="representative_assignments__c0" value="PK,FK representative_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="representative_assignments">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="representative_assignments__c1" value="UK,FK class_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="representative_assignments">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="advisor_assignments" value="advisor_assignments" style="swimlane;html=1;startSize=26;fillColor=#dae8fc;swimlaneFillColor=#2563eb;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="820" y="380" width="190" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="advisor_assignments__c0" value="PK,FK advisor_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="advisor_assignments">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="advisor_assignments__c1" value="PK,FK class_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="advisor_assignments">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_periods" value="evaluation_periods" style="swimlane;html=1;startSize=26;fillColor=#ece5fb;swimlaneFillColor=#7c3aed;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="660" y="40" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_periods__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_periods">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_periods__c1" value="UK name" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_periods">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_periods__c2" value="status" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_periods">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_categories" value="evaluation_categories" style="swimlane;html=1;startSize=26;fillColor=#ece5fb;swimlaneFillColor=#7c3aed;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="970" y="40" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_categories__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_categories">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_categories__c1" value="UK code" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_categories">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation_categories__c2" value="max_score" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="evaluation_categories">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="scoring_rules" value="scoring_rules" style="swimlane;html=1;startSize=26;fillColor=#ece5fb;swimlaneFillColor=#7c3aed;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="750" y="210" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="scoring_rules__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="scoring_rules">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="scoring_rules__c1" value="FK category_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="scoring_rules">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="scoring_rules__c2" value="default_points" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="scoring_rules">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="bonus_applications" value="bonus_applications" style="swimlane;html=1;startSize=26;fillColor=#fde8d8;swimlaneFillColor=#ea580c;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="440" y="550" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="bonus_applications__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="bonus_applications">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="bonus_applications__c1" value="FK student_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="bonus_applications">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="bonus_applications__c2" value="FK rule_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="bonus_applications">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="bonus_applications__c3" value="status" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="bonus_applications">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_attachments" value="application_attachments" style="swimlane;html=1;startSize=26;fillColor=#fde8d8;swimlaneFillColor=#ea580c;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="720" width="190" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="application_attachments__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_attachments">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_attachments__c1" value="FK application_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_attachments">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_attachments__c2" value="storage_path" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_attachments">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="review_records" value="review_records" style="swimlane;html=1;startSize=26;fillColor=#fde8d8;swimlaneFillColor=#ea580c;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="280" y="720" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="review_records__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="review_records">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="review_records__c1" value="FK application_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="review_records">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="review_records__c2" value="FK reviewer_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="review_records">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="review_records__c3" value="decision" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="review_records">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_events" value="application_events" style="swimlane;html=1;startSize=26;fillColor=#fde8d8;swimlaneFillColor=#ea580c;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="520" y="720" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="application_events__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_events">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_events__c1" value="FK application_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_events">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_events__c2" value="FK actor_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_events">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="application_events__c3" value="action" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="application_events">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="base_scores" value="base_scores" style="swimlane;html=1;startSize=26;fillColor=#dcf5e6;swimlaneFillColor=#16a34a;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="760" y="720" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="base_scores__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="base_scores">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="base_scores__c1" value="FK student_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="base_scores">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="base_scores__c2" value="FK period_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="base_scores">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="base_scores__c3" value="score" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="base_scores">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="deduction_records" value="deduction_records" style="swimlane;html=1;startSize=26;fillColor=#dcf5e6;swimlaneFillColor=#16a34a;strokeColor=#94a3b8;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="720" width="190" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="deduction_records__c0" value="PK id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="deduction_records">
+          <mxGeometry x="0" y="26" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="deduction_records__c1" value="FK student_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="deduction_records">
+          <mxGeometry x="0" y="46" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="deduction_records__c2" value="FK category_id" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="deduction_records">
+          <mxGeometry x="0" y="66" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="deduction_records__c3" value="status" style="text;html=1;strokeColor=none;fillColor=none;align=left;spacingLeft=4;fontSize=11;fontColor=#1e293b;" vertex="1" parent="deduction_records">
+          <mxGeometry x="0" y="86" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="roles" target="user_roles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="user_roles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="majors" target="classes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="student_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="classes" target="student_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="representative_assignments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="classes" target="representative_assignments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge7" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="advisor_assignments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="classes" target="advisor_assignments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge9" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="evaluation_categories" target="scoring_rules">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge10" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="evaluation_periods" target="bonus_applications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge11" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="scoring_rules" target="bonus_applications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge12" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="student_profiles" target="bonus_applications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge13" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="bonus_applications" target="application_attachments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge14" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="bonus_applications" target="review_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge15" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="review_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge16" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="bonus_applications" target="application_events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge17" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="users" target="application_events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge18" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="student_profiles" target="base_scores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge19" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="evaluation_periods" target="base_scores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge20" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="student_profiles" target="deduction_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge21" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;endArrow=none;strokeColor=#64748b;strokeWidth=1;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;" edge="1" parent="1" source="evaluation_categories" target="deduction_records">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
