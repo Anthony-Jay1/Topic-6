@@ -26,8 +26,11 @@ each requirement is met and where.
 | 19 | No root DB account / least privilege | `database/setup.sh` grants DML only | `evaluation_app` has no DDL |
 | 20 | Secrets excluded from Git | `.gitignore` ignores `application-local.properties` | `git status` clean |
 | 21 | Meaningful incremental Git commits | feature-by-feature history | `git log` |
-| 22 | Honest AI usage log | `docs/AI_USAGE_LOG.md` | documents 3 AI-generated bugs + fixes |
-| 23 | Automated testing | `backend/src/test` (26 JUnit tests) + `scripts/integration-tests` | `mvn test` / `mvn package` green |
+| 22 | Honest AI usage log | `docs/AI_USAGE_LOG.md` | documents 4 AI-generated bugs + fixes |
+| 23 | Automated testing | `backend/src/test` (41 JUnit tests) + `scripts/integration-tests` | `mvn test` / `mvn package` green |
+| 24 | CR-6A — per-category bonus cap | `evaluation_categories.max_score` + `ScoreRepository` `LEAST(SUM(raw), COALESCE(max_score, raw))` | cap suite (8 assertions): NULL cap = uncapped |
+| 25 | CR-6B — resubmission audit trail | `application_events` table + `ApplicationService.submit` event insert + `GET /api/applications/{id}/timeline` | timeline suite (9 assertions): SUBMITTED rev 1, RESUBMITTED rev 2 |
+| 26 | Ranking by class **and** by major | `ScoreRepository.computeForClasses` / `computeForMajor` + `GET /api/ranking/major` | major-ranking suite (5 assertions): admin any major, advisor own majors |
 
 ## Non-functional notes
 

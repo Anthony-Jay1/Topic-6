@@ -12,7 +12,7 @@ class/major rankings and evaluation reports.
 |----------|------------|
 | Frontend | Vue 3, Vite, Element Plus, Vue Router, Axios, ECharts |
 | Backend  | Java 25, Spring Boot 3.5.16, Spring Security, Spring JDBC |
-| Database | MySQL 9.x (16 tables) |
+| Database | MySQL 9.x (17 tables) |
 | Reports  | Apache POI (`.xlsx`) |
 | Storage  | Local filesystem for supporting attachments |
 
@@ -28,9 +28,15 @@ class/major rankings and evaluation reports.
   plus `RETURNED_TO_STUDENT` for rework.
 - **Two-tier review** (class rep, then advisor) with batch review, optimistic
   locking, self-review prevention and an immutable audit trail.
+- **Resubmission audit trail** (CR-6B): every submit/resubmit event records its
+  actor, revision and timestamp, and is merged with the review history into one
+  chronological timeline.
 - **Base scores** and **disciplinary deductions** (only confirmed deductions count).
+- **Per-category bonus caps** (CR-6A): each category can cap its approved bonus
+  points; a `NULL` cap means uncapped, and the raw vs. capped split is surfaced.
 - **Automated scoring & ranking**:
-  `Total = Base + Approved Bonus − Confirmed Deductions`, with competition ranking.
+  `Total = Base + Capped Approved Bonus − Confirmed Deductions`, with competition
+  ranking at both **class and major** level.
 - **Statistics and Excel export** (`.xlsx`, not CSV).
 - **Evidence attachments** with content-type allowlist, size limit and
   path-traversal protection.
@@ -46,7 +52,9 @@ class/major rankings and evaluation reports.
 | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Requirements traceability against the brief |
 | [`docs/TESTING.md`](docs/TESTING.md) | Test cases and recorded results |
 | [`docs/AI_USAGE_LOG.md`](docs/AI_USAGE_LOG.md) | Honest record of AI assistance and AI-generated bugs |
-| [`docs/DEFENSE_GUIDE.md`](docs/DEFENSE_GUIDE.md) | Line-by-line walkthrough pointers and defense Q&A |
+| [`docs/TECHNICAL_WALKTHROUGH.md`](docs/TECHNICAL_WALKTHROUGH.md) | Source-accurate walkthrough of every table, class, method and flow |
+| [`docs/DEFENSE_GUIDE.md`](docs/DEFENSE_GUIDE.md) | Live demo script, walkthrough pointers and defense Q&A |
+| [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) | Complete final report |
 
 ## Prerequisites
 
@@ -68,7 +76,7 @@ bash setup.sh
 1. create the `student_evaluation` database,
 2. create the dedicated `evaluation_app` user with **only** `SELECT/INSERT/UPDATE/DELETE`
    (no `root`, no DDL rights),
-3. run `schema.sql` (idempotent, 16 tables) and `seed.sql` (reference data).
+3. run `schema.sql` (idempotent, 17 tables) and `seed.sql` (reference data).
 
 > The application itself never connects as `root`; it uses `evaluation_app`
 > over `127.0.0.1:3306`.
@@ -106,7 +114,7 @@ backend, keeping a single origin so the session cookie and CSRF token work.
 
 ```bash
 cd backend
-mvn test        # 26 unit tests (service logic)
+mvn test        # 41 unit tests (service logic)
 mvn package     # tests + bootable jar
 ```
 

@@ -26,7 +26,7 @@ security design so that any file can be opened and explained line by line.
 - The backend is organised by **feature packages** (one package per module),
   each with its own record types, repository, service and controller(s).
 
-## 2. Entity-relationship diagram (16 tables)
+## 2. Entity-relationship diagram (17 tables)
 
 ```mermaid
 erDiagram
@@ -46,6 +46,8 @@ erDiagram
     bonus_applications ||--o{ application_attachments : "evidence"
     bonus_applications ||--o{ review_records : "audited by"
     users ||--o{ review_records : "reviews"
+    bonus_applications ||--o{ application_events : "submit/resubmit"
+    users ||--o{ application_events : "acted"
     student_profiles ||--o{ base_scores : "has"
     evaluation_periods ||--o{ base_scores : "scoped by"
     student_profiles ||--o{ deduction_records : "has"
@@ -83,6 +85,14 @@ erDiagram
         varchar decision
         decimal confirmed_points
     }
+    application_events {
+        bigint id PK
+        bigint application_id FK
+        bigint actor_id FK
+        varchar action
+        int revision_no
+        timestamp occurred_at
+    }
 ```
 
 Key integrity rules are enforced in the database, not just in code:
@@ -94,6 +104,9 @@ Key integrity rules are enforced in the database, not just in code:
 - `uq_student_period_base` — one base score per (student, period).
 - `chk_deduction_confirmation` — a `CONFIRMED` deduction must record `confirmed_by`
   and `confirmed_at`.
+- `chk_category_max_score` — a category's optional bonus cap, if set, must be `>= 0`.
+- `chk_event_action` / `chk_event_revision` — `application_events.action` is one of
+  `SUBMITTED`/`RESUBMITTED` and `revision_no >= 1`.
 
 ## 3. Application state machine
 
@@ -125,12 +138,16 @@ Rules implemented in `ApplicationService` and `ReviewService`:
 ## 4. Score calculation
 
 ```
-Total = Base Score + Σ(APPROVED bonus approved_points) − Σ(CONFIRMED deduction points)
+Total = Base Score + Σ per-category capped(APPROVED bonus) − Σ(CONFIRMED deduction points)
 ```
 
-Computed in a single SQL query (`ScoreRepository.SELECT`) that left-joins
-`student_profiles` with per-period aggregates of `bonus_applications`
-(`status = 'APPROVED'`) and `deduction_records` (`status = 'CONFIRMED'`).
+Each student's approved bonus points are summed per category and capped by that
+category's optional `max_score` (`LEAST(raw, COALESCE(max_score, raw))`); a `NULL`
+cap means uncapped. This runs in one SQL query (`ScoreRepository.SELECT`) that
+left-joins `student_profiles` with per-period aggregates of `bonus_applications`
+(`status = 'APPROVED'`) and `deduction_records` (`status = 'CONFIRMED'`). The same
+capped query powers class ranking, major ranking, statistics and the Excel export,
+so a student's total is identical in every view.
 
 ## 5. Backend module map
 
@@ -138,16 +155,16 @@ Computed in a single SQL query (`ScoreRepository.SELECT`) that left-joins
 |---------|----------------|-----------|
 | `security` | JSON login, session + CSRF, user details | `SecurityConfig`, `JsonLoginFilter`, `AppUserDetails`, `SecurityUtils` |
 | `auth` | `/auth/csrf`, `/auth/me` | `AuthController` |
-| `org` | majors, classes, students, assignments, my-org, scoped student lookup | `OrgAdminController`, `AssignmentAdminController`, `MyOrgController`, `StudentLookupController` |
+| `org` | majors, classes, students, assignments, my-org, scoped student lookup, read-only major list | `OrgAdminController`, `AssignmentAdminController`, `MyOrgController`, `StudentLookupController`, `OrgReadController` |
 | `user` | user accounts & roles | `UserAdminController`, `RoleController` |
-| `category` | evaluation categories & scoring rules | `CategoryAdminController`, `CategoryController` |
+| `category` | evaluation categories & scoring rules (incl. per-category cap) | `CategoryAdminController`, `CategoryController` |
 | `period` | evaluation periods | `PeriodController` |
-| `application` | bonus applications & lifecycle | `ApplicationService`, `ApplicationController` |
-| `review` | two-tier review & audit trail | `ReviewService`, `ReviewController` |
+| `application` | bonus applications, lifecycle & submission events | `ApplicationService`, `ApplicationController` |
+| `review` | two-tier review, audit trail & merged timeline | `ReviewService`, `ReviewController` |
 | `attachment` | evidence upload/download | `AttachmentService`, `AttachmentController` |
 | `basescore` | base score entry | `BaseScoreService`, `BaseScoreController` |
 | `deduction` | deduction entry & confirmation | `DeductionService`, `DeductionController` |
-| `scoring` | totals & ranking | `ScoreService`, `ScoreController` |
+| `scoring` | totals, class & major ranking | `ScoreService`, `ScoreController` |
 | `report` | statistics & Excel export | `ReportService`, `ReportController` |
 | `exception` | consistent JSON errors | `GlobalExceptionHandler`, `ApiError` |
 | `bootstrap` | idempotent demo accounts | `DemoDataInitializer` |

@@ -8,7 +8,7 @@
 # It performs, in a single TCP (127.0.0.1:3306) MySQL session:
 #   1. creates the student_evaluation database,
 #   2. creates the least-privilege evaluation_app user (DML only, no DDL),
-#   3. runs schema.sql (16 tables) and seed.sql (reference data).
+#   3. runs schema.sql (17 tables) and seed.sql (reference data).
 #
 # The application password is read from backend/config/application-local.properties
 # (which is excluded from Git), so it never appears in this script or the repo.

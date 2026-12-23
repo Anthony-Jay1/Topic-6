@@ -10,7 +10,7 @@ reference data, and print a `PASS`/`FAIL` line per assertion with a final count.
 2. From this directory, run any suite:
 
 ```bash
-bash auth_test.sh        # (auth is verified within each suite's login step)
+# auth is verified inside each suite's login step (no standalone auth_test.sh)
 bash org_test.sh         # majors & classes (10 assertions)
 bash user_test.sh        # user accounts & roles (12 assertions)
 bash profile_test.sh     # student profiles & assignments (15 assertions)
@@ -21,6 +21,9 @@ bash attachment_test.sh  # evidence upload/download (17 assertions)
 bash score_test.sh       # base scores & deductions (20 assertions)
 bash ranking_test.sh     # totals & ranking (12 assertions)
 bash report_test.sh      # statistics & Excel export (16 assertions)
+bash cap_test.sh         # CR-6A per-category bonus cap (8 assertions)
+bash timeline_test.sh    # CR-6B submit/resubmit timeline (9 assertions)
+bash major_ranking_test.sh  # ranking by major (5 assertions)
 ```
 
 These suites mutate data in the database (they create applications, reviews,

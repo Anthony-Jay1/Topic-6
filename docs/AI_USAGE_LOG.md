@@ -18,7 +18,7 @@ _(Updated as modules are completed.)_
 
 | Module | AI role | My review |
 |--------|---------|-----------|
-| Database schema (16 tables) | Drafted tables, constraints, indexes | Reviewed every table, removed two redundant indexes, verified against the topic spec |
+| Database schema (17 tables) | Drafted tables, constraints, indexes | Reviewed every table, removed two redundant indexes, verified against the topic spec |
 | Spring Security authentication | Drafted session + CSRF + JSON-login code | Diagnosed and fixed the session bug (see 3.1), verified with curl |
 | Organization & user management (backend) | Drafted repositories/services/controllers | Verified CRUD, validation, role isolation with curl; found and fixed 3.2 |
 | Evaluation categories & scoring rules | Drafted CRUD + read endpoints | Verified with curl |

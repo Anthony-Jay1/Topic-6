@@ -36,7 +36,7 @@ scripts, the Java backend, the Vue frontend, and documentation — plus a
 
 ```
 ├── database/                     # SQL + one-time setup
-│   ├── schema.sql                # idempotent DDL: 16 tables, constraints, indexes
+│   ├── schema.sql                # idempotent DDL: 17 tables, constraints, indexes
 │   ├── seed.sql                  # reference data: roles, categories, rules, majors, classes, period
 │   └── setup.sh                  # creates DB + least-privilege user + runs schema/seed
 ├── backend/                      # Spring Boot 3.5.16 (Java 25)
@@ -60,7 +60,7 @@ scripts, the Java backend, the Vue frontend, and documentation — plus a
 │       ├── deduction/            # deduction entry + confirmation
 │       ├── scoring/              # totals + ranking
 │       └── report/               # statistics + Excel export
-│   └── src/test/java/...         # 26 JUnit tests (application, review, scoring, report)
+│   └── src/test/java/...         # 41 JUnit tests (application, review, scoring, report, category, deduction)
 ├── frontend/                     # Vue 3 + Vite + Element Plus SPA
 │   ├── vite.config.js            # dev server + /api proxy to 127.0.0.1:8080
 │   ├── index.html                # SPA shell
@@ -73,7 +73,7 @@ scripts, the Java backend, the Vue frontend, and documentation — plus a
 │       ├── layouts/MainLayout.vue# role-scoped sidebar + header
 │       ├── utils/error.js        # error message extraction + status labels
 │       └── views/                # LoginView, DashboardView, NotFoundView + per-module views
-├── scripts/integration-tests/    # bash+curl suites (10 suites, ~146 assertions)
+├── scripts/integration-tests/    # bash+curl suites (13 suites, ~168 assertions)
 └── docs/                         # ARCHITECTURE, REQUIREMENTS, TESTING, AI_USAGE_LOG, DEFENSE_GUIDE, this file
 ```
 
@@ -81,7 +81,7 @@ scripts, the Java backend, the Vue frontend, and documentation — plus a
 
 ## 2. Database schema — every table, column, key and constraint
 
-**Plain English:** 16 tables in `student_evaluation`. Three groups: identity &
+**Plain English:** 17 tables in `student_evaluation`. Three groups: identity &
 organization, evaluation configuration, and applications/scores. Every foreign
 key ties a row back to its parent; every money-like value is `DECIMAL(10,2)` to
 avoid floating-point rounding in points arithmetic; `CHECK` constraints push
@@ -108,7 +108,7 @@ business rules down into the database as a second line of defence.
 | Table | Columns | Key/constraint notes |
 |-------|---------|----------------------|
 | `evaluation_periods` | `id`, `name`, `start_date DATE`, `end_date DATE`, `status VARCHAR(20) DEFAULT 'OPEN'` | PK `id`; `name` UNIQUE; `CHECK end_date >= start_date`; `CHECK status IN ('OPEN','CLOSED')` |
-| `evaluation_categories` | `id`, `code`, `name`, `description VARCHAR(500)`, `active BOOLEAN DEFAULT TRUE` | PK `id`; `code` UNIQUE |
+| `evaluation_categories` | `id`, `code`, `name`, `description VARCHAR(500)`, `active BOOLEAN DEFAULT TRUE`, `max_score DECIMAL(10,2) NULL` | PK `id`; `code` UNIQUE; `CHECK max_score >= 0` — CR-6A per-category bonus cap (`NULL` = uncapped) |
 | `scoring_rules` | `id`, `category_id`, `name VARCHAR(150)`, `default_points DECIMAL(10,2)`, `active BOOLEAN DEFAULT TRUE` | PK `id`; FK→`evaluation_categories(id)`; `CHECK default_points >= 0`; UNIQUE `(category_id, name)` |
 
 ### Group C — applications, reviews, scores
@@ -118,6 +118,7 @@ business rules down into the database as a second line of defence.
 | `bonus_applications` | `id`, `student_id`, `period_id`, `rule_id`, `title VARCHAR(200)`, `description TEXT`, `requested_points DECIMAL(10,2)`, `approved_points DECIMAL(10,2) NULL`, `status VARCHAR(30) DEFAULT 'DRAFT'`, `revision_no INT DEFAULT 1`, `version BIGINT DEFAULT 0`, `submitted_at DATETIME NULL`, `created_at`, `updated_at ... ON UPDATE` | PK `id`; FK→`student_profiles(user_id)`, FK→`evaluation_periods(id)`, FK→`scoring_rules(id)`; `CHECK requested_points > 0`; `CHECK` (approved_points present ≥ 0 only when status='APPROVED'); `CHECK revision_no >= 1`; `CHECK status IN (6 values)`; indexes `(student_id, period_id)` and `(period_id, status)` |
 | `application_attachments` | `id`, `application_id`, `original_filename VARCHAR(255)`, `storage_path VARCHAR(500)`, `content_type VARCHAR(100)`, `file_size BIGINT`, `uploaded_at` | PK `id`; `storage_path` UNIQUE; FK→`bonus_applications(id)`; `CHECK file_size > 0` |
 | `review_records` | `id`, `application_id`, `reviewer_id`, `revision_no INT`, `review_tier INT` (1=rep, 2=advisor), `decision VARCHAR(20)`, `comments TEXT`, `confirmed_points DECIMAL(10,2) NULL`, `reviewed_at` | PK `id`; FK→`bonus_applications(id)`, FK→`users(id)`; `CHECK` tier-1 only APPROVE/REJECT/RETURN, tier-2 only CONFIRM/REJECT/RETURN; `CHECK` CONFIRM ⇒ confirmed_points NOT NULL ≥ 0; **UNIQUE `(application_id, revision_no, review_tier)`** — prevents double approval |
+| `application_events` | `id`, `application_id`, `actor_id`, `action VARCHAR(20)`, `revision_no INT`, `occurred_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP` | PK `id`; FK→`bonus_applications(id)`, FK→`users(id)`; `CHECK action IN ('SUBMITTED','RESUBMITTED')`; `CHECK revision_no >= 1` — CR-6B append-only submission audit |
 | `base_scores` | `id`, `student_id`, `period_id`, `score DECIMAL(10,2)`, `entered_by`, `updated_at` | PK `id`; FK→`student_profiles(user_id)`, FK→`evaluation_periods(id)`, FK→`users(id)`; `CHECK score BETWEEN 0 AND 100`; **UNIQUE `(student_id, period_id)`** |
 | `deduction_records` | `id`, `student_id`, `period_id`, `category_id`, `reason VARCHAR(500)`, `points DECIMAL(10,2)`, `status VARCHAR(25) DEFAULT 'PENDING_CONFIRMATION'`, `entered_by`, `confirmed_by NULL`, `created_at`, `confirmed_at DATETIME NULL` | PK `id`; FK→`student_profiles(user_id)`, FK→`evaluation_periods(id)`, FK→`evaluation_categories(id)`, FK→`users(id)` (entered_by), FK→`users(id)` (confirmed_by); `CHECK points > 0`; `CHECK status IN (PENDING_CONFIRMATION, CONFIRMED, REJECTED)`; `CHECK` CONFIRMED ⇒ confirmed_by AND confirmed_at present; index `(student_id, period_id, status)` |
 
@@ -440,7 +441,7 @@ stack end to end.
 
 **Technical detail:**
 
-- **JUnit 5 + Mockito** (26 tests, `backend/src/test`, run by `mvn test`):
+- **JUnit 5 + Mockito** (41 tests, `backend/src/test`, run by `mvn test`):
   - `ApplicationServiceTest` (11) — state machine, authorization, optimistic
     locking. *Why it matters*: proves the workflow cannot be skipped or done by
     the wrong person without a database.
@@ -450,17 +451,22 @@ stack end to end.
     ranking formula is the core deliverable.
   - `ReportServiceTest` (1) — statistics aggregation. *Why*: the export must match
     the on-screen numbers.
-- **Integration suites** (`scripts/integration-tests/*.sh`, ~146 assertions) —
+  - `CategoryServiceTest` (7) — category/rule CRUD guards and cap (`max_score`)
+    validation. *Why*: the evaluation rules are configurable, not hardcoded.
+  - `DeductionServiceTest` (8) — deduction authorisation and confirm/reject state
+    machine. *Why*: only CONFIRMED deductions may affect a total.
+- **Integration suites** (`scripts/integration-tests/*.sh`, ~168 assertions) —
   bash + `curl`, driving real session+CSRF requests against MySQL. Suites:
   `org`, `user`, `profile`, `category`, `app`, `review`, `attachment`, `score`,
-  `ranking`, `report`. They assert HTTP status codes and response bodies
+  `ranking`, `report`, plus `cap` (CR-6A), `timeline` (CR-6B) and
+  `major_ranking`. They assert HTTP status codes and response bodies
   (e.g. `103.00` total, `PK` magic bytes for `.xlsx`).
 
 ---
 
-## 12. The three documented bugs — cause, fix, verification
+## 12. The four documented bugs — cause, fix, verification
 
-All three are recorded in `docs/AI_USAGE_LOG.md` with commit references.
+All four are recorded in `docs/AI_USAGE_LOG.md` with commit references.
 
 ### Bug 3.1 — "login returns 200 but every later request is 401"
 
@@ -495,6 +501,16 @@ All three are recorded in `docs/AI_USAGE_LOG.md` with commit references.
   `new ArrayList<>(...)`.
 - **Verified**: `mvn test` and `mvn package` → 26 tests, 0 failures.
 
+### Bug 3.4 — "major-ranking integration test failed with status 000"
+
+- **Symptom**: two assertions in `major_ranking_test.sh` returned HTTP status
+  `000` (curl never reached the server).
+- **Cause**: the script's `st()` helper accepts only a URL, but two calls passed
+  an extra `GET` argument, so the helper built an invalid URL such as
+  `http://127.0.0.1:8080GET/api/...`.
+- **Fix**: removed the stray `GET` argument from the two calls.
+- **Verified**: re-ran the suite → `RESULT: 5 passed, 0 failed`.
+
 ---
 
 ## 13. Potential instructor questions (with exact source references)
@@ -511,7 +527,10 @@ All three are recorded in `docs/AI_USAGE_LOG.md` with commit references.
 | How is SQL injection prevented? | every query uses `JdbcTemplate` `?` placeholders (e.g. `UserRepository.findByUsername`). |
 | How are uploads protected? | `AttachmentService` — allowlist, 5 MB, UUID names, path re-check. |
 | Why no DDL rights for the app account? | `database/setup.sh` grants only `SELECT/INSERT/UPDATE/DELETE`. |
-| How do you know the tests are real? | `mvn test` (26) + `scripts/integration-tests`; every result in `docs/TESTING.md`. |
+| How do you know the tests are real? | `mvn test` (41) + `scripts/integration-tests`; every result in `docs/TESTING.md`. |
+| How does the per-category cap work (CR-6A)? | `ScoreRepository.SELECT` — `LEAST(raw, COALESCE(cat.max_score, raw))` per category; `NULL` cap = uncapped. |
+| How is a resubmission tracked (CR-6B)? | `ApplicationService.submit` inserts an `application_events` row; `ReviewService.timeline` merges events + reviews. |
+| How do class and major ranking differ? | `computeForClasses` vs `computeForMajor` — same capped query, different grouping (`classes.major_id`). |
 | What is `version` for? | optimistic locking — `WHERE version = ?`, 0 rows → HTTP 409. |
 | Where does the CSRF cookie come from? | `SecurityConfig` `CookieCsrfTokenRepository.withHttpOnlyFalse()`; `AuthController.csrf`. |
 
@@ -526,8 +545,50 @@ All three are recorded in `docs/AI_USAGE_LOG.md` with commit references.
 | Controllers | The "reception desk" that receives HTTP calls | `@RestController` methods mapping URL+verb → service |
 | Services | The business rules | `@Service` classes; `@Transactional`; authorisation checks; state machine |
 | Repositories | The "filing cabinet" that reads/writes rows | `JdbcTemplate` + `SimpleJdbcInsert` + `RowMapper` over parameterised SQL |
-| Database | The durable storage | 16 MySQL tables with FKs, UNIQUEs, CHECKs, indexes |
+| Database | The durable storage | 17 MySQL tables with FKs, UNIQUEs, CHECKs, indexes |
 | Security | The guards at every door | Spring Security filter chain, session repo, BCrypt, CSRF |
+
+---
+
+## 15. Midterm changes (added 2026-12-21 → 2026-12-22)
+
+Three features were added after the midterm review to close the gaps against the
+advanced-level brief. Each is a non-destructive migration, covered by a dedicated
+integration suite, and committed incrementally.
+
+### 15.1 CR-6A — per-category bonus cap
+
+- **Change**: `evaluation_categories` gained `max_score DECIMAL(10,2) NULL` (a
+  `NULL` cap means uncapped). The scoring query aggregates approved points per
+  category and applies `LEAST(raw, COALESCE(cat.max_score, raw))`.
+- **Migration**: `database/migrations/20261221_add_category_max_score.sql`
+  (ALTER only, no DROP).
+- **UI**: `CategoriesView.vue` (cap toggle + Max Score column); `MyScoresView.vue`
+  shows Bonus (Raw) vs Bonus (Capped) with a warning when a cap truncates.
+- **Verification**: `cap_test.sh` (8/8); unit `CategoryServiceTest`.
+
+### 15.2 CR-6B — resubmission audit trail
+
+- **Change**: new append-only `application_events` table records every submission
+  with `action` (`SUBMITTED` / `RESUBMITTED`), `actor_id`, `revision_no` and
+  `occurred_at`. `ApplicationService.submit` writes the event in the same
+  transaction as the state change; `GET /api/applications/{id}/timeline` merges
+  events with `review_records` into one chronological `TimelineEvent` list.
+- **Migration**: `database/migrations/20261222_add_application_events.sql`
+  (CREATE TABLE only).
+- **UI**: `MyApplicationsView.vue` History button → `el-timeline` drawer.
+- **Verification**: `timeline_test.sh` (9/9).
+
+### 15.3 Ranking by class **and** by major
+
+- **Change**: `ScoreRepository.computeForMajor` + `ScoreService.majorRanking` +
+  `GET /api/ranking/major` + read-only `GET /api/majors`. Least-privilege access:
+  admin any major, advisor only their own majors, others 403.
+- **UI**: `RankingView.vue` tabs (Class Ranking / Major Ranking).
+- **Verification**: `major_ranking_test.sh` (5/5).
+
+All three reuse the existing capped `ScoreRepository.SELECT`, so a student's total
+is identical across class ranking, major ranking, statistics and the Excel export.
 
 ---
 

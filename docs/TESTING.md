@@ -5,7 +5,7 @@ actually executed.
 
 ## 1. Automated unit tests (JUnit 5 + Mockito)
 
-Run with `cd backend && mvn test` — **40 tests, 0 failures, 0 errors**.
+Run with `cd backend && mvn test` — **41 tests, 0 failures, 0 errors**.
 
 | Test class | What it verifies |
 |------------|------------------|
@@ -13,7 +13,7 @@ Run with `cd backend && mvn test` — **40 tests, 0 failures, 0 errors**.
 | `ReviewServiceTest` (11) | first-tier APPROVE→PENDING_SECOND_REVIEW, self-review and wrong-class guards, stale version → conflict, invalid decision; second-tier CONFIRM requires points; batch review applies each item |
 | `ScoreServiceTest` (3) | ranking sorts by total descending; competition ranking (ties share a rank); students blocked from full ranking; admins see all |
 | `ReportServiceTest` (1) | statistics aggregation: count, average, min/max, bonus/deduction sums, per-class breakdown |
-| `CategoryServiceTest` (6) | category create/update/delete guards: missing category → 404, delete blocked while rules exist, rule delete blocked while applications reference it |
+| `CategoryServiceTest` (7) | category create/update/delete guards: missing category → 404, delete blocked while rules exist, rule delete blocked while applications reference it, cap (max_score) validation |
 | `DeductionServiceTest` (8) | deduction authorisation (admin vs advisor-of-class vs advisor-of-other-class), confirm/reject state machine, double-decision rejection |
 
 ## 2. Integration tests (curl against the running API)
@@ -35,6 +35,9 @@ Totals below are the recorded `PASS` counts per suite.
 | Scores & deductions | 20 | base-score upsert + bounds, deduction confirm/reject, double-decision rejection, student self-service read only |
 | Ranking | 12 | total = base + bonus − deduction (103 = 90 + 15 − 2), rank assignment, student blocked from full ranking |
 | Statistics & export | 16 | aggregate values match computed totals, `.xlsx` bytes (`PK` magic), correct content-type, student blocked |
+| CR-6A category cap | 8 | per-category bonus cap: capped vs raw split, NULL cap = uncapped, cap applied per category |
+| CR-6B timeline | 9 | SUBMITTED (rev 1) → RETURN → RESUBMITTED (rev 2); merged submission+review timeline; reviewer access |
+| Major ranking | 5 | admin any major, advisor own majors, others 403, capped totals per major |
 
 ## 3. Test environment
 
