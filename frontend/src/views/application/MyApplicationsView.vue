@@ -28,7 +28,7 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="dialog" :title="form.id ? 'Edit Application' : 'New Application'" width="560px">
+    <el-dialog v-model="dialog" :title="form.id ? 'Edit Application' : 'New Application'" width="560px" :before-close="handleClose">
       <el-form :model="form" label-width="130px">
         <el-form-item label="Period">
           <el-select v-model="form.periodId" placeholder="Select period" style="width: 100%">
@@ -47,15 +47,16 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialog = false">Cancel</el-button>
+        <el-button @click="onCancel">Cancel</el-button>
         <el-button type="primary" @click="save">Save</el-button>
       </template>
     </el-dialog>
 
     <el-drawer v-model="attachmentsOpen" :title="`Evidence — ${current?.title || ''}`" size="520px">
-      <el-upload :http-request="doUpload" :show-file-list="false">
+      <el-upload :http-request="doUpload" :show-file-list="false" accept=".pdf,.jpg,.jpeg,.png">
         <el-button type="primary" :disabled="!current || final(current)">Upload file</el-button>
       </el-upload>
+      <div class="upload-hint">Supported formats: PDF, JPG, PNG · Maximum size: 5 MB</div>
       <el-table :data="attachments" v-loading="attLoading" class="att-table">
         <el-table-column prop="originalFilename" label="File" show-overflow-tooltip />
         <el-table-column label="Size" width="100">
@@ -106,6 +107,7 @@ const rules = ref([])
 const loading = ref(false)
 const dialog = ref(false)
 const form = ref({ id: null, periodId: null, ruleId: null, title: '', description: '', requestedPoints: 0 })
+let initialForm = null
 
 const attachmentsOpen = ref(false)
 const attachments = ref([])
@@ -154,6 +156,7 @@ function openCreate() {
     id: null, periodId: periods.value[0]?.id ?? null,
     ruleId: rules.value[0]?.id ?? null, title: '', description: '', requestedPoints: rules.value[0]?.defaultPoints ?? 0
   }
+  markClean()
   dialog.value = true
 }
 function openEdit(row) {
@@ -161,6 +164,7 @@ function openEdit(row) {
     id: row.id, periodId: row.periodId, ruleId: row.ruleId,
     title: row.title, description: row.description, requestedPoints: row.requestedPoints
   }
+  markClean()
   dialog.value = true
 }
 async function save() {
@@ -173,6 +177,25 @@ async function save() {
   } catch (e) {
     showError(e)
   }
+}
+function markClean() {
+  initialForm = JSON.stringify(form.value)
+}
+function isDirty() {
+  return initialForm !== null && JSON.stringify(form.value) !== initialForm
+}
+async function confirmDiscard() {
+  await ElMessageBox.confirm('Discard unsaved changes?', 'Unsaved changes', {
+    type: 'warning', confirmButtonText: 'Discard', cancelButtonText: 'Keep editing'
+  })
+}
+async function handleClose(done) {
+  if (!isDirty()) { done(); return }
+  try { await confirmDiscard(); done() } catch (e) { /* keep editing */ }
+}
+async function onCancel() {
+  if (!isDirty()) { dialog.value = false; return }
+  try { await confirmDiscard(); dialog.value = false } catch (e) { /* keep editing */ }
 }
 async function submit(row) {
   try {
@@ -271,6 +294,11 @@ onMounted(async () => {
 }
 .att-table {
   margin-top: 16px;
+}
+.upload-hint {
+  color: #909399;
+  font-size: 12px;
+  margin-top: 8px;
 }
 .tl-title {
   font-weight: 600;

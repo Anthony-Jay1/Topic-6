@@ -64,7 +64,7 @@
           <span style="margin-left: 8px; color: #909399">{{ capEnabled ? 'Capped' : 'No cap' }}</span>
         </el-form-item>
         <el-form-item v-if="capEnabled" label="Max Score">
-          <el-input-number v-model="catForm.maxScore" :min="0" :precision="2" :step="1" style="width: 100%" />
+          <el-input-number v-model="catForm.maxScore" :precision="2" :step="1" style="width: 100%" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -129,6 +129,10 @@ function openCategory(row) {
   catDialog.value = true
 }
 async function saveCategory() {
+  if (capEnabled.value && (catForm.value.maxScore == null || catForm.value.maxScore < 0)) {
+    ElMessage.error('Max score must be 0 or greater')
+    return
+  }
   try {
     const payload = { ...catForm.value, maxScore: capEnabled.value ? catForm.value.maxScore : null }
     if (catForm.value.id) await updateCategory(catForm.value.id, payload)
