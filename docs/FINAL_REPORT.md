@@ -102,13 +102,48 @@ Integration suites: `org` (10), `user` (12), `profile` (15), `category` (11),
 See [`docs/TESTING.md`](TESTING.md) for the full matrix and
 [`scripts/integration-tests/README.md`](../scripts/integration-tests/README.md).
 
-## 8. Honest AI usage statement
+## 8. AI Usage Log (required disclosure)
 
-This project was developed with the assistance of **Claude Code** (Claude Opus
-5.5). The complete, honest record — including four AI-generated defects that were
-caught and fixed through verification — is in [`docs/AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
-No test result is recorded as "passed" unless it was actually executed; the commit
-history is incremental (one feature or fix at a time), not bulk-dumped or fabricated.
+### (a) AI tools used
+
+- **Claude Code** (Anthropic, model **Claude Opus 5.5**) — architecture guidance,
+  code generation, debugging, and technical explanation.
+- No other AI coding assistants were used.
+
+### (b) Modules where AI assisted
+
+AI drafted or contributed to every major module, which I then reviewed and
+verified individually: database schema (17 tables), Spring Security
+authentication (session + CSRF), organization & user management, evaluation
+categories & scoring rules, bonus applications, the two-tier review workflow,
+evidence attachments, base scores & deductions, scoring & ranking, statistics &
+Excel export, the Vue 3 frontend (all roles), the Mockito unit tests, and the
+midterm changes CR-6A (point cap), CR-6B (audit trail) and major ranking.
+
+### (c) AI-generated bugs caught and fixed (4)
+
+1. **Login returned 200 but every later request returned 401** — Spring Security 6
+   defaults to a request-scoped security context, so the JSON login filter never
+   persisted the session. Fixed with an explicit `HttpSessionSecurityContextRepository`.
+2. **Creating a user returned 409** — `SimpleJdbcInsert` generated an INSERT over
+   all columns, binding NULL to NOT-NULL columns. Fixed with `.usingColumns(...)`.
+3. **Unit tests failed on the first `mvn test`** — a duplicated Mockito stub
+   silently overrode the first, and a ranking test stubbed an immutable
+   `List.of(...)` while the service sorts in place. Fixed with consecutive
+   stubbing and `new ArrayList<>(...)`.
+4. **Major-ranking integration test returned HTTP 000** — the test's status helper
+   was called with a stray `GET` argument, building an invalid URL. Fixed by
+   removing the argument.
+
+### (d) How AI output was verified
+
+Every module was compiled (`mvn compile`) or built (`vite build`) before commit;
+backend behaviour was checked with real `curl` requests against the running app
+and MySQL; automated tests (`mvn test`, 41 tests) and the bash/curl integration
+suites pin the key business rules. No result is recorded as "passed" unless it
+was actually executed, and the commit history is incremental (one feature or fix
+at a time) — no bulk dump, no fabricated history. Full detail in
+[`docs/AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
 
 ## 9. Version control
 
