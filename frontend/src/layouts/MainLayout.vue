@@ -82,18 +82,19 @@
     <el-container>
       <el-header class="header">
         <span class="page-title">{{ pageTitle }}</span>
-        <el-dropdown @command="onCommand">
-          <span class="user-chip">
-            <el-avatar :size="28" class="avatar">{{ initials }}</el-avatar>
+        <button
+          type="button"
+          class="user-chip"
+          aria-label="Open my profile"
+          @click="goToProfile"
+        >
+          <el-avatar :size="32" class="avatar">{{ initials }}</el-avatar>
+          <span class="chip-text">
             <span class="user-name">{{ authState.user?.fullName }}</span>
-            <el-icon><ArrowDown /></el-icon>
+            <span class="user-role">{{ primaryRole }}</span>
           </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="logout">Sign out</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+          <el-icon class="chip-arrow"><ArrowRight /></el-icon>
+        </button>
       </el-header>
 
       <el-main class="main">
@@ -106,7 +107,6 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { logout } from '../api/auth'
 import { authState } from '../stores/auth'
 
 const router = useRouter()
@@ -128,16 +128,17 @@ const hasRole = (role) => authState.user?.roles?.includes(role) || false
 const isStudent = computed(() => hasRole('STUDENT') || hasRole('CLASS_REPRESENTATIVE'))
 const isAdvisorOrAdmin = computed(() => hasRole('ADVISOR') || hasRole('ADMINISTRATOR'))
 
-async function onCommand(command) {
-  if (command === 'logout') {
-    try {
-      await logout()
-    } finally {
-      authState.user = null
-      authState.initialized = true
-      router.push({ name: 'login' })
-    }
-  }
+const primaryRole = computed(() => {
+  const r = authState.user?.roles || []
+  if (r.includes('ADMINISTRATOR')) return 'Administrator'
+  if (r.includes('ADVISOR')) return 'Advisor'
+  if (r.includes('CLASS_REPRESENTATIVE')) return 'Class Representative'
+  if (r.includes('STUDENT')) return 'Student'
+  return 'User'
+})
+
+function goToProfile() {
+  router.push({ name: 'profile' })
 }
 </script>
 
@@ -178,9 +179,36 @@ async function onCommand(command) {
 .user-chip {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
   color: #333;
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font: inherit;
+  transition: background 0.2s ease;
+}
+.user-chip:hover {
+  background: #f0f2f5;
+}
+.chip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+.user-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #303133;
+}
+.user-role {
+  font-size: 11px;
+  color: #909399;
+}
+.chip-arrow {
+  color: #909399;
 }
 .avatar {
   background-color: #2c5f8a;

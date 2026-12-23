@@ -15,6 +15,7 @@ const routes = [
     children: [
       { path: '', redirect: '/dashboard' },
       { path: 'dashboard', name: 'dashboard', component: () => import('../views/DashboardView.vue'), meta: { title: 'Dashboard' } },
+      { path: 'profile', name: 'profile', component: () => import('../views/ProfileView.vue'), meta: { title: 'My Profile' } },
       { path: 'org/mine', name: 'my-org', component: () => import('../views/org/MyOrgView.vue'), meta: { title: 'My Organization' } },
       { path: 'categories', name: 'categories', component: () => import('../views/org/BrowseCategoriesView.vue'), meta: { title: 'Categories & Rules' } },
 
