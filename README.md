@@ -141,5 +141,6 @@ student-evaluation-system-v2/
 │   │   ├── basescore/  deduction/  scoring/  report/
 │   └── src/test/java/   # unit tests
 ├── frontend/            # Vue 3 + Element Plus SPA
+├── presentation/        # final defense slide deck (.pptx)
 └── docs/                # architecture, requirements, testing, defense notes
 ```
