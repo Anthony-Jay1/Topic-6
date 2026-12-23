@@ -1,7 +1,7 @@
 # Final Report — Student Comprehensive Evaluation & Conduct Credit Management System
 
 **Course project (Topic 6, Advanced level) · Taizhou University · Software Engineering**
-**Author:** Anthony-Jay1 · **Submission:** 2026-12-23 · **Branch:** `main`
+**Author:** Anthony-Jay1 · **Submission:** 2026-12-24 · **Branch:** `main`
 
 ---
 
@@ -53,7 +53,15 @@ report, exception, bootstrap). Each package owns its record types, repository,
 service and controller(s). The frontend mirrors this with one API module and one
 view per domain, plus a role-scoped layout and a route-level guard.
 
-See [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) for the ERD, state machine and
+The 17 tables and their relationships (primary/foreign keys marked in each
+table) are shown below, followed by the application's two-tier review state
+machine.
+
+![Entity-relationship diagram — 17 tables](diagrams/er-diagram.png)
+
+![Application review state machine](diagrams/state-machine.png)
+
+See [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) for the full data-model notes and
 security design, and [`docs/TECHNICAL_WALKTHROUGH.md`](TECHNICAL_WALKTHROUGH.md)
 for a line-by-line, source-accurate explanation of every file.
 
@@ -147,7 +155,7 @@ at a time) — no bulk dump, no fabricated history. Full detail in
 
 ## 9. Version control
 
-- **36+ commits** on `main`, one feature or fix per commit, pushed same-day.
+- **42 commits** on `main`, one feature or fix per commit, pushed same-day.
 - Tags: `pre-midterm-baseline` (midterm snapshot) and `v1.0.0` (final submission).
 
 ## 10. Known limitations & future work
