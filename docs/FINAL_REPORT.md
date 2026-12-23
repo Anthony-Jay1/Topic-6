@@ -155,7 +155,7 @@ at a time) — no bulk dump, no fabricated history. Full detail in
 
 ## 9. Version control
 
-- **42 commits** on `main`, one feature or fix per commit, pushed same-day.
+- **45+ commits** on `main`, one feature or fix per commit, pushed same-day.
 - Tags: `pre-midterm-baseline` (midterm snapshot) and `v1.0.0` (final submission).
 
 ## 10. Known limitations & future work
